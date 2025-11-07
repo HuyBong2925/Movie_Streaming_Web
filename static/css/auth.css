@@ -1,0 +1,5 @@
+.page-auth .auth-card{max-width:460px; margin:40px auto; padding:20px}
+.page-auth h1{margin-top:0}
+.page-auth .actions{margin-top:10px}
+.page-auth form{margin-top:10px}
+.page-auth .hint{color:var(--muted); font-size:.92rem}

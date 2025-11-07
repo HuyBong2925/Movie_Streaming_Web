@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Danh sách phim{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+
+{% block content %}
+  <h1>Danh sách phim</h1>
+
+  <div class="grid">
+    {% for movie in page_obj %}
+      <article class="card">
+        <a href="{% url 'movies:detail' movie.slug %}">
+          {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+          {% else %}
+            <div class="poster-placeholder">No Image</div>
+          {% endif %}
+        </a>
+        <div class="card-body">
+          <h3><a href="{% url 'movies:detail' movie.slug %}">{{ movie.title }}</a></h3>
+          {% if movie.release_date %}<small>{{ movie.release_date }}</small>{% endif %}
+          <p class="desc">{{ movie.description|truncatechars:120 }}</p>
+        </div>
+      </article>
+    {% empty %}
+      <p>Chưa có phim nào.</p>
+    {% endfor %}
+  </div>
+
+  <!-- pagination -->
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}">&laquo; Trước</a>
+    {% endif %}
+
+    <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}">Sau &raquo;</a>
+    {% endif %}
+  </div>
+{% endblock %}

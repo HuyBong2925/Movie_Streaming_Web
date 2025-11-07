@@ -1,0 +1,23 @@
+.page-detail .detail{display:grid; gap:24px; grid-template-columns:1fr}
+@media(min-width:960px){.page-detail .detail{grid-template-columns:1.2fr .8fr; align-items:start}}
+
+.page-detail .poster-large{width:100%; max-width:320px; border-radius:12px; border:1px solid var(--border); background:var(--card); box-shadow:var(--shadow)}
+.page-detail h1{margin:12px 0 6px; font-size:1.75rem}
+.page-detail .meta{color:var(--muted); margin:8px 0 12px}
+.page-detail .desc{white-space:pre-line; margin-bottom:16px}
+
+.page-detail .player{width:100%; border-radius:12px; border:1px solid var(--border); background:#000; aspect-ratio:16/9}
+.page-detail .episodes{list-style:none; padding:0; margin:0 0 16px}
+.page-detail .episodes li{padding:8px 0; border-bottom:1px dashed var(--border)}
+.page-detail .episodes a{color:var(--text)}
+.page-detail .episodes a:hover{color:var(--brand-strong)}
+
+.page-detail .actions .btn{margin-right:8px}
+
+/* Rating block */
+.page-detail #ratings h3{margin:0 0 8px}
+.page-detail .rating-summary strong{font-size:1.1rem; margin-right:6px}
+.page-detail .rating-summary span{color:var(--accent)}
+.page-detail .rating-form form{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px}
+.page-detail .rating-item{border-top:1px solid var(--border); padding:.6rem 0}
+.page-detail .rating-item span{color:var(--accent)}

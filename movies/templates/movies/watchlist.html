@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Watchlist{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">🎬 Danh sách phim của tôi</h2>
+
+    {% if watchlist %}
+        <ul class="list-group">
+            {% for movie in watchlist %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ movie.title }}</strong><br>
+                        <small>{{ movie.genre }} | {{ movie.release_year }}</small>
+                    </div>
+                    <a href="{% url 'movies:detail' movie.id %}" class="btn btn-sm btn-primary">
+                        Xem chi tiết
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="alert alert-info mt-3">
+            Bạn chưa thêm phim nào vào danh sách theo dõi.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

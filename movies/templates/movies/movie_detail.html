@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block content %}
+  <a class="back" href="{% url 'movies:list' %}">&larr; Quay lại</a>
+
+  <div class="detail">
+    <div class="left">
+      {% if movie.poster %}
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" class="poster-large">
+      {% endif %}
+      <h1>{{ movie.title }}</h1>
+
+      {# --- NÚT WATCHLIST --- #}
+      <div class="actions" style="margin: .5rem 0 1rem">
+        {% if user.is_authenticated %}
+          {% if in_watchlist %}
+            <a class="btn" href="{% url 'movies:remove_watchlist' movie.id %}">Xoá khỏi Watchlist</a>
+            <a class="btn" href="{% url 'movies:my_watchlist' %}" style="margin-left:.5rem">Xem Watchlist</a>
+          {% else %}
+            <a class="btn" href="{% url 'movies:add_watchlist' movie.id %}">Thêm vào Watchlist</a>
+          {% endif %}
+        {% else %}
+          <a class="btn" href="{% url 'login' %}?next={{ request.path }}">Đăng nhập để thêm Watchlist</a>
+        {% endif %}
+      </div>
+      {# --- /NÚT WATCHLIST --- #}
+
+      <p class="meta">
+        {% if movie.release_date %}Phát hành: {{ movie.release_date }}{% endif %}
+        {% if movie.genres.all %}
+          | Thể loại:
+          {% for g in movie.genres.all %}
+            {{ g.name }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        {% endif %}
+      </p>
+      <p class="desc">{{ movie.description }}</p>
+    </div>
+
+    <!-- <div class="right">
+      {% if movie.is_series %}
+        <h3>Danh sách tập</h3>
+        <ul class="episodes">
+          {% for ep in movie.episodes.all %}
+            <li>
+              <a href="?ep={{ ep.episode_number }}">Ep {{ ep.episode_number }} - {{ ep.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if episode %}
+          <h4>{{ episode.title }}</h4>
+          <video controls class="player" src="{{ episode.video_file.url }}"></video>
+        {% else %}
+          <p>Chọn tập để xem.</p>
+        {% endif %}
+      {% else %}
+        {% if movie.video_file %}
+          <video controls class="player" src="{{ movie.video_file.url }}"></video>
+        {% else %}
+          <p>Không có video để phát.</p>
+        {% endif %}
+      {% endif %}
+    </div> -->
+  </div>
+   <!-- ====== BEGIN: RATING & COMMENTS ====== -->
+      <section id="ratings" style="margin-top:2rem">
+        <h3>Đánh giá & bình luận</h3>
+
+        <div class="rating-summary" style="margin:.5rem 0 1rem">
+          {% if rating_count %}
+            <strong>{{ avg_score|floatformat:1 }}/5</strong>
+            ({{ rating_count }} đánh giá)
+            <span aria-hidden="true">
+              {% for i in 1|make_list %}
+              {% endfor %}
+              {# hiển thị sao đơn giản: #}
+              {% for i in "12345" %}
+                {% if forloop.counter <= avg_score|default:0 %}
+                  ★
+                {% else %}
+                  ☆
+                {% endif %}
+              {% endfor %}
+            </span>
+          {% else %}
+            <em>Chưa có đánh giá nào.</em>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+          <div class="rating-form" style="margin-bottom:1rem">
+            <form action="{% url 'movies:rate_movie' movie.slug %}" method="post">
+              {% csrf_token %}
+              {% if rating_form %}
+                <div>
+                  <label>{{ rating_form.score.label }}:</label>
+                  {{ rating_form.score }}
+                </div>
+                <div style="margin-top:.5rem">
+                  {{ rating_form.comment.label_tag }}
+                  {{ rating_form.comment }}
+                </div>
+                <button type="submit" style="margin-top:.5rem">
+                  {% if user_rating %}Cập nhật đánh giá{% else %}Gửi đánh giá{% endif %}
+                </button>
+              {% else %}
+                <p><a href="{% url 'login' %}?next={{ request.path }}">Đăng nhập</a> để đánh giá.</p>
+              {% endif %}
+            </form>
+          </div>
+        {% else %}
+          <p><a href="{% url 'login' %}?next={{ request.path }}#ratings">Đăng nhập để đánh giá</a></p>
+        {% endif %}
+
+        <div class="rating-list">
+          {% for r in ratings %}
+            <div class="rating-item" style="border-top:1px solid #eee; padding:.6rem 0">
+              <div>
+                <strong>{{ r.user.username }}</strong>
+                · <span title="{{ r.created_at }}">{{ r.created_at|date:"H:i d/m/Y" }}</span>
+                · <span>
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= r.score %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                  </span>
+              </div>
+              {% if r.comment %}
+                <div style="margin-top:.3rem">{{ r.comment|linebreaksbr }}</div>
+              {% endif %}
+
+              {% if user.is_authenticated and r.user_id == user.id %}
+                <form action="{% url 'movies:delete_rating' r.id %}" method="post" style="margin-top:.3rem">
+                  {% csrf_token %}
+                  <button type="submit" onclick="return confirm('Xoá đánh giá của bạn?')">Xoá</button>
+                </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p>Chưa có bình luận nào.</p>
+          {% endfor %}
+        </div>
+      </section>
+      <!-- ====== END: RATING & COMMENTS ====== -->
+
+    </div>
+
+    <div class="right">
+
+      
+      {% if movie.is_series %}
+        <h3>Danh sách tập</h3>
+        <ul class="episodes">
+          {% for ep in movie.episodes.all %}
+            <li>
+              <a href="?ep={{ ep.episode_number }}">Ep {{ ep.episode_number }} - {{ ep.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if episode %}
+          <h4>{{ episode.title }}</h4>
+          <video controls class="player" src="{{ episode.video_file.url }}"></video>
+        {% else %}
+          <p>Chọn tập để xem.</p>
+        {% endif %}
+      {% else %}
+        {% if movie.video_file %}
+          <video controls class="player" src="{{ movie.video_file.url }}"></video>
+        {% else %}
+          <p>Không có video để phát.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

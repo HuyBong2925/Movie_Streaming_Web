@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Tìm kiếm: {{ query }}{% endblock %}
+
+{% block content %}
+  <h1>Kết quả tìm kiếm cho: "{{ query }}"</h1>
+
+  <div class="grid">
+    {% for movie in movies %}
+      <article class="card">
+        <a href="{% url 'movies:detail' movie.slug %}">
+          {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+          {% else %}
+            <div class="poster-placeholder">No Image</div>
+          {% endif %}
+        </a>
+        <div class="card-body">
+          <h3><a href="{% url 'movies:detail' movie.slug %}">{{ movie.title }}</a></h3>
+          <p class="desc">{{ movie.description|truncatechars:120 }}</p>
+        </div>
+      </article>
+    {% empty %}
+      <p>Không tìm thấy phim nào.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

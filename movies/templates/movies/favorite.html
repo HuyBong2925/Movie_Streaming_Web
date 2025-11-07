@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Phim yêu thích{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">💖 Danh sách phim yêu thích</h2>
+
+    {% if favorites %}
+        <ul class="list-group">
+            {% for movie in favorites %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ movie.title }}</strong><br>
+                        <small>{{ movie.genre }} | {{ movie.release_year }}</small>
+                    </div>
+                    <a href="{% url 'movies:detail' movie.id %}" class="btn btn-sm btn-success">
+                        Xem chi tiết
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="alert alert-warning mt-3">
+            Bạn chưa thêm phim nào vào danh sách yêu thích.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
